@@ -764,11 +764,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     return;
                 }
             }
-            if (iceFetchCtl === ctl) showToast("Не получены настройки relay-серверов: за строгим NAT соединение может не установиться.", true);
+            if (iceFetchCtl === ctl) showToast("Ошибка сервера сигналинга.", true);
         } catch (err) {
             console.error("mProtocol ICE Fetch Error", err);
             // Отмена пользователем (iceFetchCtl сброшен) молчит; таймаут/сеть — предупреждаем
-            if (iceFetchCtl === ctl) showToast("Не получены настройки relay-серверов: за строгим NAT соединение может не установиться.", true);
+            if (iceFetchCtl === ctl) showToast("Ошибка сервера сигналинга.", true);
         } finally {
             clearTimeout(timer);
             if (iceFetchCtl === ctl) iceFetchCtl = null;
@@ -1258,7 +1258,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // --- WebRTC Logic ---
     function connectSocket() {
         if (!socket) {
-            updateStatusUI('waiting');
             const gen = sessionGen;
             // Ограниченные повторы: иначе при недоступном сервере соединение пытается восстановиться бесконечно
             socket = io(SIGNALING_SERVER, { path: "/socket.io/", transports: ["websocket"], reconnectionAttempts: 6, reconnectionDelay: 1000, reconnectionDelayMax: 5000, timeout: 20000 });
@@ -1343,8 +1342,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         sessionActive = true;
         const gen = sessionGen;
         captureNickname(); requestNotificationPermission(); navTo('screen-host'); document.getElementById('room-code-display').innerText = '...'; hideInviteRow();
-        updateStatusUI('waiting');
-        await fetchIceConfig();
+        await fetchIceConfig(); // статус остаётся OFFLINE, SIGNALING включается в sock.on('connect')
         if (gen !== sessionGen) return; // пока ждали ключи, сессию отменили
         connectSocket(); isHost = true;
         const sock = socket;
